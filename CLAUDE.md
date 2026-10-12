@@ -11,6 +11,7 @@ Antes de tocar nada:
    prohibidos por estar ya cubiertos.
 3. Leer [`REGISTRO.md`](REGISTRO.md) para ver qué conceptos, paletas y
    tipografías se han gastado ya en esta tanda.
+4. El §5 bis «Nivel» del pliego es obligatorio en toda plantilla nueva.
 
 Cada plantilla se construye **en su propio repo**, no dentro de este. Este solo
 recibe una fila nueva en `REGISTRO.md` por plantilla publicada.

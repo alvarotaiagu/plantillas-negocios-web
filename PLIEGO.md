@@ -226,6 +226,71 @@ Toda imagen: `width`/`height` en el atributo + `height:auto` en CSS,
 
 ---
 
+## 5 bis. Nivel: ir más allá del kit común
+
+Comparadas las ocho mejores webs (Platero de Oro, Corazón de la Ciudad,
+Mouriscal, Debandoira y las plantillas de instalaciones, ferretería, yoga y
+escuela infantil), todas repiten el mismo kit: cortina, hero-instrumento,
+secuencia anclada, pila sticky, marquesina, cursor propio y botones magnéticos.
+La fórmula ya se reconoce. Cumplir §2 y §5 es el suelo; este apartado es el
+listón. Vale para plantillas nuevas.
+
+**Obligatorio en todas** (las cinco):
+
+- **Romper la fórmula.** Cada plantilla **quita al menos dos piezas** del kit
+  común (pila sticky, marquesina, botones magnéticos, cursor propio…) y
+  **añade una pieza que solo existe en su concepto**. El README dice cuáles
+  quitó y cuál añadió.
+  - **Por qué.** Un kit que se repite en ocho sitios deja de ser concepto y pasa
+    a ser plantilla de plantillas.
+  - **Cómo.** La pieza nueva sale del oficio, no de un catálogo: si podría
+    colgar de otra plantilla sin cambiar nada, no es propia.
+- **Gesto táctil propio del hero.** En el móvil el instrumento se maneja con el
+  dedo (arrastrar, tirar, girar). No vale «la versión sin cursor que se mueve
+  sola».
+  - **Por qué.** Más de la mitad de las visitas son móvil, y ahí el hero era el
+    único sitio donde la web no respondía a quien la toca.
+  - **Cómo.** Pointer Events, `touch-action` acorde (el gesto no puede robar el
+    scroll vertical de la página) y soltar con inercia o vuelta a reposo.
+- **El objeto se completa al final de la página.** El pie es la recompensa: el
+  ovillo devanado escribe la firma, el tornillo llega a tope, se hace de noche
+  otra vez. Lo que el hero abrió, el pie lo cierra.
+  - **Cómo.** Mismo objeto y mismo dibujo que el hero, en su estado terminado;
+    no un motivo nuevo. Con movimiento reducido, directamente el estado final.
+- **Foco del teclado con la forma del motivo** (loncha, nudo, hexágono…),
+  visible y con contraste AA contra el fondo que le toque. Nunca el anillo por
+  defecto del navegador.
+  - **Cómo.** `:focus-visible` con `outline` o `box-shadow` más `clip-path`/SVG
+    del motivo. Si la forma no se puede dibujar sobre ese elemento, el anillo
+    por defecto no se quita: se redondea y se le da el color del acento de texto.
+- **Presupuesto de rendimiento escrito y medido en un móvil de gama media.** En
+  el README: LCP, INP, tope de DPR del canvas, pausa del bucle fuera de pantalla
+  y **bajada de calidad automática si va lento** (como hace ferretería con su
+  WebGL).
+  - **Por qué.** Una densidad de movimiento así pasa de «inmersiva» a «se
+    atasca» en cuanto el móvil no es el del desarrollador.
+  - **Cómo.** Estrangular CPU en Playwright/CDP, y anotar cifra medida, no
+    objetivo. La bajada de calidad mide fotogramas reales y baja DPR o número
+    de partículas, nunca la mitad de la web.
+
+**Menú: elegir al menos una, y el README dice cuál.**
+
+- **Inactividad o segunda visita.** Tras 15–20 s quieto, el objeto hace algo
+  pequeño y del oficio; o el hero recuerda lo que hiciste la última vez. Si usa
+  `localStorage`, hay que **actualizar el aviso de cookies y el aviso legal**.
+- **View Transitions entre documentos** con el motivo. Solo en plantillas de
+  varias páginas, y con la web entera usable en navegadores sin soporte.
+- **Dato real en vivo más allá del horario** (la hora real, el tiempo de la
+  ciudad…). Sin inventar cifras: si la fuente falla, el dato se oculta, no se
+  rellena.
+- **Rótulo propio del hero dibujado y servido como trazado SVG.** Ayuda al LCP:
+  el titular entero y en un bloque.
+
+**Fuera del pliego: el sonido.** No se obliga. Se decide web a web: opcional,
+apagado de serie, y no encaja en sectores tranquilos.
+
+---
+
 ## 6. Trampas ya pagadas — no volver a caer
 
 Cada una de estas costó una sesión de depuración. Leerlas.
@@ -377,6 +442,17 @@ se dice claramente en el informe en vez de darlo por hecho.
    recargar la paleta guardada se aplique sin parpadeo (comprobar la clase
    justo tras `load`, no solo tras esperar). Medir el contraste texto/fondo
    de las dos paletas derivadas, no darlo por bueno a ojo.
+7 quater. **Las obligatorias del §5 bis «Nivel».**
+   - **Gesto táctil:** probado con Playwright en móvil (`hasTouch: true`,
+     emulación táctil real, no el ratón): el gesto mueve el instrumento y el
+     scroll vertical sigue funcionando. Captura del antes y el después.
+   - **Final del objeto:** captura del pie con el objeto completado, también con
+     movimiento reducido.
+   - **Foco:** recorrer la página entera con `Tab` y capturar la forma del foco
+     en varios elementos (enlace, botón, mando, campo); medir su contraste.
+   - **Presupuesto:** LCP, INP y DPR medidos en móvil de gama media (CPU
+     estrangulada) y **anotados en el README**, junto a lo que quitó, lo que
+     añadió y la opción del menú elegida.
 8. Revisar que no queda ningún `[PENDIENTE]`, `TODO` ni texto de relleno tipo
    *lorem ipsum*.
 9. Repasar §1 entero: ningún dato puede parecer el de un negocio real.
