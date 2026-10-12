@@ -241,6 +241,9 @@ listón. Vale para plantillas nuevas.
   común (pila sticky, marquesina, botones magnéticos, cursor propio…) y
   **añade una pieza que solo existe en su concepto**. El README dice cuáles
   quitó y cuál añadió.
+  - **Ojo con el §2.** Quitar piezas no rebaja el mínimo: tras quitar dos,
+    siguen haciendo falta **al menos cinco** recursos del §2 (la pieza propia
+    cuenta como uno si encaja en esa lista).
   - **Por qué.** Un kit que se repite en ocho sitios deja de ser concepto y pasa
     a ser plantilla de plantillas.
   - **Cómo.** La pieza nueva sale del oficio, no de un catálogo: si podría
