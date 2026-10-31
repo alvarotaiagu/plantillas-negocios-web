@@ -57,9 +57,17 @@ Una demo no compite en Google con los clientes reales.
 
 ## 2. Qué significa «súper inmersiva y moderna» aquí
 
-El listón NO es el kit ligero de fades con GSAP. Es densidad de movimiento tipo
-motionsites.ai. Una plantilla que no lleve **al menos cinco** de estos recursos,
-bien integrados (no pegados encima), está por debajo del listón:
+**Manda el concepto, no una lista.** No hay mínimo de recursos. El listón no es
+cuántos efectos lleva la página, sino que cada movimiento signifique algo del
+negocio y esté bien acabado. Una plantilla puede llevar un solo recurso de los de
+abajo, o ninguno, si su pieza propia (§5 bis) lleva el peso.
+
+**Por qué (2026-11-01).** Con un mínimo de cinco de una lista fija, todas salían
+iguales: en 148 webs de WEBS NEGOCIOS había cortina en 121, titulares letra a
+letra en 91, marquesina en 82, cursor propio en 57 y serif editorial en 32. El
+mínimo se rellenaba con las mismas piezas. Ver §3 bis.
+
+Repertorio **opcional**, para elegir solo lo que el concepto pida:
 
 - **Lenis** (smooth scroll) como único motor de scroll de la página.
 - **Char-reveal**: titulares que entran letra a letra o palabra a palabra.
@@ -72,7 +80,7 @@ bien integrados (no pegados encima), está por debajo del listón:
   trama, humo, agua, brasas…).
 - **Contadores y máscaras** de imagen que se abren con el scroll.
 
-La **cortina de entrada** no cuenta para ese mínimo porque no es opcional: ver §5.
+- **Cortina de entrada**, también opcional: ver §5.
 
 Regla de oro: **el movimiento sale del concepto, no de una lista.** Si la
 plantilla es de panadería, la masa sube, la harina cae y el horno da calor; no
@@ -103,6 +111,37 @@ Antes de escribir una línea, se decide y se escribe en el README:
   anterior.
 
 Una plantilla que sea la anterior con otros colores se descarta y se rehace.
+
+---
+
+## 3 bis. No repetir lo que ya domina
+
+Además de no repetir el concepto, no se repiten **las piezas del kit** que ya
+están en casi todas las webs recientes. Se miden, no se recuerdan:
+
+```
+node scripts/repeticion.mjs              # recuento de las últimas 10 webs
+node scripts/repeticion.mjs ../<web>     # recuento + aviso para la web nueva
+```
+
+El script mira las **últimas 10 webs `*-web` de WEBS NEGOCIOS** (por fecha del
+primer commit) y marca en cuáles sale cada pieza: **marquesina**, **letra a
+letra** (titulares partidos), **cursor propio**, **cortina**, **serif
+editorial** y **fondo crema con acento chillón**. Una pieza **domina** si la usan
+la mitad o más de esas diez.
+
+- **La regla:** la web nueva no repite **más de dos** de las piezas que dominan.
+  Con tres o más, el script sale con aviso (código 1).
+- **Antes de diseñar**, se pasa el recuento y se anota en el README qué
+  dominan. Al terminar, se pasa con la ruta de la web nueva y se anota el
+  resultado.
+- **Si el concepto pide de verdad una tercera**, se puede quedar, pero el README
+  explica por qué esa pieza significa algo en este negocio y no «porque toca».
+  Un «queda bonito» no vale.
+- **La detección es por texto** (clases, CSS, fuentes). Si marca mal una pieza,
+  se arregla el script, no se discute a ojo.
+- **Sin la carpeta WEBS NEGOCIOS** (agente en la nube), se dice en el informe y
+  se compara a mano con las últimas filas de `REGISTRO.md`.
 
 ---
 
@@ -139,11 +178,13 @@ Toda imagen: `width`/`height` en el atributo + `height:auto` en CSS,
 
 ## 5. Obligatorio en todas, sin preguntar
 
-- **Cortina de entrada.** Obligatoria en todas, sin preguntar, y con acabado
-  premium: encadenado, `expo.inOut`, borde curvo, entrega limpia al hero y
-  **retirada garantizada** — se quita siempre, también sin GSAP y con movimiento
-  reducido, o la página queda tapada. El gesto tiene que ser **distinto en cada
-  sitio** y salir del concepto, no ser la misma cortina repintada.
+- **Cortina de entrada: opcional desde 2026-11-01.** Ya no va en todas. Se pone
+  solo si el concepto tiene un gesto de entrada propio que la justifique, y
+  cuenta para el §3 bis. Si se pone, con acabado premium: encadenado,
+  `expo.inOut`, entrega limpia al hero y **retirada garantizada** — se quita
+  siempre, también sin GSAP y con movimiento reducido, o la página queda
+  tapada. El gesto tiene que ser **distinto en cada sitio** y salir del
+  concepto, no ser la misma cortina repintada.
 - **Control de maqueta: dos densidades visuales, siempre.** Cada plantilla se
   entrega con un mando de demostración (abajo a la izquierda) que cambia en
   vivo entre dos versiones: la **cargada**, con el recurso protagonista en
@@ -232,7 +273,7 @@ Comparadas las ocho mejores webs (Platero de Oro, Corazón de la Ciudad,
 Mouriscal, Debandoira y las plantillas de instalaciones, ferretería, yoga y
 escuela infantil), todas repiten el mismo kit: cortina, hero-instrumento,
 secuencia anclada, pila sticky, marquesina, cursor propio y botones magnéticos.
-La fórmula ya se reconoce. Cumplir §2 y §5 es el suelo; este apartado es el
+La fórmula ya se reconoce. Cumplir §3 bis y §5 es el suelo; este apartado es el
 listón. Vale para plantillas nuevas.
 
 **Obligatorio en todas** (las cinco):
@@ -241,9 +282,9 @@ listón. Vale para plantillas nuevas.
   común (pila sticky, marquesina, botones magnéticos, cursor propio…) y
   **añade una pieza que solo existe en su concepto**. El README dice cuáles
   quitó y cuál añadió.
-  - **Ojo con el §2.** Quitar piezas no rebaja el mínimo: tras quitar dos,
-    siguen haciendo falta **al menos cinco** recursos del §2 (la pieza propia
-    cuenta como uno si encaja en esa lista).
+  - **Ya no hay mínimo del §2 que rellenar.** Lo que se quita no hace falta
+    reponerlo con otras piezas de la lista; las que quedan tienen que pasar el
+    §3 bis.
   - **Por qué.** Un kit que se repite en ocho sitios deja de ser concepto y pasa
     a ser plantilla de plantillas.
   - **Cómo.** La pieza nueva sale del oficio, no de un catálogo: si podría
@@ -426,7 +467,7 @@ se dice claramente en el informe en vez de darlo por hecho.
    entera. Captura.
 6. Pasada con **`prefers-reduced-motion: reduce`**: sin movimiento pero el
    contenido sigue cambiando. Captura.
-6 bis. **La cortina, a mitad de camino.** En la captura final ya no está, así que
+6 bis. **La cortina, a mitad de camino** (si la lleva). En la captura final ya no está, así que
    hay que guardar fotogramas intermedios y mirarlos: es la única forma de ver
    que se levanta de verdad. Un fallo real ya cazado así: la cortina era **del
    mismo color que el fondo** y se levantaba sin que se viera levantarse. Medir
@@ -456,6 +497,9 @@ se dice claramente en el informe en vez de darlo por hecho.
    - **Presupuesto:** LCP, INP y DPR medidos en móvil de gama media (CPU
      estrangulada) y **anotados en el README**, junto a lo que quitó, lo que
      añadió y la opción del menú elegida.
+7 quinquies. **No repetir (§3 bis):** `node scripts/repeticion.mjs ../<web>`
+   sin aviso, o con la tercera pieza justificada en el README. El resultado se
+   copia al README.
 8. Revisar que no queda ningún `[PENDIENTE]`, `TODO` ni texto de relleno tipo
    *lorem ipsum*.
 9. Repasar §1 entero: ningún dato puede parecer el de un negocio real.
