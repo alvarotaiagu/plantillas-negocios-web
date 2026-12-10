@@ -457,6 +457,12 @@ Cada una de estas costó una sesión de depuración. Leerlas.
 No se anuncia como terminada sin esto. Si falta una herramienta en el entorno,
 se dice claramente en el informe en vez de darlo por hecho.
 
+0. **Los chequeos comunes, sin fallos**: `scripts/comprobar-codigo.mjs` y
+   `scripts/comprobar-pintado.mjs` (orden y revisor de capturas: `CLAUDE.md`
+   de WEBS NEGOCIOS, «Antes de decir terminado»). Una trampa del §6 que se
+   pueda detectar leyendo el código o midiendo la página va en esos scripts,
+   no solo aquí.
+
 1. **Abrirla de verdad** (Playwright / Chrome headless) en 1440×900 y 390×844.
 2. **Capturas de cada sección**, escritorio y móvil, en `screenshots/`.
    Se miran. Una sección que se ve mal en la captura no está terminada.
