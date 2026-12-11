@@ -6,7 +6,10 @@
 //
 //   node scripts/comprobar-pintado.mjs ../<web>
 //   opciones:
-//     --paginas index.html,cookies.html   qué páginas abrir (por defecto, index.html)
+//     --paginas index.html,cookies.html   qué páginas abrir (por defecto, index.html;
+//                            «todas» = cada .html de la web, hasta dos carpetas de hondo,
+//                            sin src/, material/, scripts/, node_modules/ ni carpetas _ o .)
+//                            Sin --paginas, avisa al final de las páginas que no ha mirado.
 //     --anchos 390x844,320x640,1440x900,1280x720   tamaños (por defecto, esos cuatro)
 //     --capturas <carpeta>   guarda una captura por pantalla (390 y 1440) para que las mire
 //                            un revisor que no haya hecho la web
@@ -58,7 +61,7 @@ const opcion = (nombre, porDefecto) => {
 };
 const bandera = nombre => { const i = args.indexOf(nombre); if (i === -1) return false; args.splice(i, 1); return true; };
 
-const paginas = opcion('--paginas', 'index.html').split(',').map(s => s.trim()).filter(Boolean);
+const pedidas = opcion('--paginas', 'index.html');
 const anchos = opcion('--anchos', '390x844,320x640,1440x900,1280x720').split(',').map(s => {
   const [w, h] = s.split('x').map(Number);
   return { w, h, movil: w < 768, nombre: `${w}×${h}` };
@@ -69,6 +72,20 @@ const forzar = bandera('--forzar');
 const todo = bandera('--todo');
 if (!args[0]) { console.error('Uso: node scripts/comprobar-pintado.mjs ../<web> [opciones]'); process.exit(64); }
 const RAIZ = path.resolve(args[0]);
+// Las páginas de la web (Paula, 2026-12-11: con 10 páginas solo se miraba la portada y nadie
+// lo notó; el comando del CLAUDE.md no pasa --paginas)
+function htmlDeLaWeb(dir = RAIZ, rel = '', hondo = 0) {
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (hondo < 2 && !/^[._]|^(src|material|scripts|node_modules|pruebas|partes)$/.test(e.name)) out.push(...htmlDeLaWeb(path.join(dir, e.name), rel + e.name + '/', hondo + 1));
+    } else if (e.name.endsWith('.html')) out.push(rel + e.name);
+  }
+  return out.sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+}
+const deLaWeb = htmlDeLaWeb();
+const paginas = pedidas === 'todas' ? deLaWeb : pedidas.split(',').map(s => s.trim()).filter(Boolean);
+const sinMirar = deLaWeb.filter(p => !paginas.includes(p));
 if (!fs.existsSync(path.join(RAIZ, paginas[0]))) { console.error(`No encuentro ${paginas[0]} en ${RAIZ}`); process.exit(64); }
 // las capturas, fuera de la web: dentro acabarían publicadas en GitHub Pages
 if (capturas && (path.resolve(capturas) + path.sep).startsWith(RAIZ + path.sep)) {
@@ -396,7 +413,10 @@ try {
         pantallas++;
         if (capturas && (a.w === 390 || a.w === 1440)) {
           const [archivo, estado] = pagina.split('?');
-          const nom = `${path.basename(archivo, '.html')}${estado ? '-' + estado.replace(/[^\w-]+/g, '-') : ''}-${a.w}-${String(paso).padStart(2, '0')}.jpg`;
+          // con la ruta, no solo el nombre: «fisioterapia/index.html» y «index.html» pisaban la
+          // misma captura y el revisor solo veía la última página (Paula, 2026-12-11)
+          const base = archivo.replace(/\.html$/, '').replace(/(^|\/)index$/, (m, s) => s ? '' : 'index').replace(/[\\/]+/g, '-') || 'index';
+          const nom = `${base}${estado ? '-' + estado.replace(/[^\w-]+/g, '-') : ''}-${a.w}-${String(paso).padStart(2, '0')}.jpg`;
           await p.screenshot({ path: path.join(capturas, nom), type: 'jpeg', quality: 60 });
         }
         const alto = await p.evaluate(() => document.documentElement.scrollHeight);
@@ -425,6 +445,7 @@ if (!todos.length) {
     if (!todo && de.length > 25) console.log(`  … y ${de.length - 25} más`);
   }
 }
+if (sinMirar.length) console.log(`\n⚠ Sin mirar: ${sinMirar.length} página${sinMirar.length === 1 ? '' : 's'} más de la web (${sinMirar.slice(0, 6).join(', ')}${sinMirar.length > 6 ? '…' : ''}). Para mirarlas todas: --paginas todas`);
 if (capturas) console.log(`\nCapturas en ${capturas} (390 y 1440): para el revisor, no para quien hizo la web.`);
 console.log('\nNo mira el 3D (WebGL) ni el contraste: eso sigue siendo de Álvaro y de scripts/paleta.mjs.');
 process.exit(todos.length ? 1 : 0);
