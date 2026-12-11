@@ -65,7 +65,7 @@ abajo, o ninguno, si su pieza propia (§5 bis) lleva el peso.
 **Por qué (2026-11-01).** Con un mínimo de cinco de una lista fija, todas salían
 iguales: en 148 webs de WEBS NEGOCIOS había cortina en 121, titulares letra a
 letra en 91, marquesina en 82, cursor propio en 57 y serif editorial en 32. El
-mínimo se rellenaba con las mismas piezas. Ver §3 bis.
+mínimo se rellenaba con las mismas piezas.
 
 Repertorio **opcional**, para elegir solo lo que el concepto pida:
 
@@ -88,60 +88,33 @@ se mueve «porque toca». Un movimiento que no signifique nada, fuera.
 
 ---
 
-## 3. Cada plantilla distinta de las demás
+## 3. Crear primero; repetir ya no está prohibido (2026-12-11)
 
-El valor de la biblioteca es que **no son la misma web reskineada**. Se reutiliza
-el *utillaje* (funciones, patrones, trucos de rendimiento); **no se reutiliza el
-esqueleto**.
+**Lo normal es inventar.** Cada web parte de un concepto pensado para ese
+negocio. La primera idea no sale de repasar webs anteriores: sale del oficio, del
+sitio y de la gente.
+
+**Lo que ya no hay** es la prohibición: ni lista de conceptos vetados, ni tope de
+piezas del kit, ni obligación de cambiar paleta, tipografía o estructura respecto
+a las últimas webs. Si el concepto pide una pieza que ya existe en otra web
+(marquesina, cursor, cortina, una galería concreta…), se usa, y se copia su
+código en vez de rehacerla.
+
+**Por qué.** De muchas webs hechas se han vendido 3. No compensa que una pieza
+buena se quede en una sola web por una regla. Pero quitar la regla no es copiar
+la web anterior: reutilizar es para lo que el concepto pide, nunca el punto de
+partida. La regla antigua (§3 y §3 bis, con `scripts/repeticion.mjs`) se quitó
+el 2026-12-11.
 
 Antes de escribir una línea, se decide y se escribe en el README:
 
 - **El concepto**, en una o dos palabras, con su porqué. Es la idea visual de la
-  que cuelga todo. Conceptos ya usados en la biblioteca, NO repetibles:
-  «Escaparate», «Recortables», «Plomada», «Balance», «Cuenta atrás»,
-  «Titulares», «Escritura», «Cláusula», «Territorio», «Ceibo en flor»,
-  «Pluma», «Capa fina», «Traza», «Cartucho», «Piezas», «Burbullas»,
-  «Trazo en movimiento», «Sintoniza», «Día y noche».
-- **La estructura de secciones**, que debe diferir de las anteriores en orden,
-  número y forma. Si la última fue hero → servicios → equipo → horario →
-  contacto, esta no puede serlo.
-- **La paleta**, distinta de las últimas tres plantillas.
-- **La tipografía**, distinta de las últimas tres. Google Fonts.
-- **El recurso de movimiento protagonista**, distinto del de la plantilla
-  anterior.
+  que cuelga todo.
+- **Lo nuevo**: la pieza o piezas que no existen en ninguna web anterior (§5 bis).
+- **Lo reutilizado**, si hay: qué pieza viene de qué web y por qué la pide este
+  concepto.
 
-Una plantilla que sea la anterior con otros colores se descarta y se rehace.
-
----
-
-## 3 bis. No repetir lo que ya domina
-
-Además de no repetir el concepto, no se repiten **las piezas del kit** que ya
-están en casi todas las webs recientes. Se miden, no se recuerdan:
-
-```
-node scripts/repeticion.mjs              # recuento de las últimas 10 webs
-node scripts/repeticion.mjs ../<web>     # recuento + aviso para la web nueva
-```
-
-El script mira las **últimas 10 webs `*-web` de WEBS NEGOCIOS** (por fecha del
-primer commit) y marca en cuáles sale cada pieza: **marquesina**, **letra a
-letra** (titulares partidos), **cursor propio**, **cortina**, **serif
-editorial** y **fondo crema con acento chillón**. Una pieza **domina** si la usan
-la mitad o más de esas diez.
-
-- **La regla:** la web nueva no repite **más de dos** de las piezas que dominan.
-  Con tres o más, el script sale con aviso (código 1).
-- **Antes de diseñar**, se pasa el recuento y se anota en el README qué
-  dominan. Al terminar, se pasa con la ruta de la web nueva y se anota el
-  resultado.
-- **Si el concepto pide de verdad una tercera**, se puede quedar, pero el README
-  explica por qué esa pieza significa algo en este negocio y no «porque toca».
-  Un «queda bonito» no vale.
-- **La detección es por texto** (clases, CSS, fuentes). Si marca mal una pieza,
-  se arregla el script, no se discute a ojo.
-- **Sin la carpeta WEBS NEGOCIOS** (agente en la nube), se dice en el informe y
-  se compara a mano con las últimas filas de `REGISTRO.md`.
+Sigue valiendo el §2: cada movimiento tiene que significar algo de este negocio.
 
 ---
 
@@ -179,12 +152,11 @@ Toda imagen: `width`/`height` en el atributo + `height:auto` en CSS,
 ## 5. Obligatorio en todas, sin preguntar
 
 - **Cortina de entrada: opcional desde 2026-11-01.** Ya no va en todas. Se pone
-  solo si el concepto tiene un gesto de entrada propio que la justifique, y
-  cuenta para el §3 bis. Si se pone, con acabado premium: encadenado,
+  solo si el concepto tiene un gesto de entrada propio que la justifique. Si se pone, con acabado premium: encadenado,
   `expo.inOut`, entrega limpia al hero y **retirada garantizada** — se quita
   siempre, también sin GSAP y con movimiento reducido, o la página queda
-  tapada. El gesto tiene que ser **distinto en cada sitio** y salir del
-  concepto, no ser la misma cortina repintada.
+  tapada. El gesto tiene que salir del concepto; se puede
+  reutilizar uno de otra web si encaja.
 - **Control de maqueta: dos densidades visuales, siempre.** Cada plantilla se
   entrega con un mando de demostración (abajo a la izquierda) que cambia en
   vivo entre dos versiones: la **cargada**, con el recurso protagonista en
@@ -273,20 +245,17 @@ Comparadas las ocho mejores webs (Platero de Oro, Corazón de la Ciudad,
 Mouriscal, Debandoira y las plantillas de instalaciones, ferretería, yoga y
 escuela infantil), todas repiten el mismo kit: cortina, hero-instrumento,
 secuencia anclada, pila sticky, marquesina, cursor propio y botones magnéticos.
-La fórmula ya se reconoce. Cumplir §3 bis y §5 es el suelo; este apartado es el
-listón. Vale para plantillas nuevas.
+Usar piezas de ese kit ya no está prohibido (§3), pero una web hecha solo con él
+es la fórmula otra vez. Cumplir §5 es el suelo; este apartado es el listón. Vale
+para plantillas nuevas.
 
 **Obligatorio en todas** (las cinco):
 
-- **Romper la fórmula.** Cada plantilla **quita al menos dos piezas** del kit
-  común (pila sticky, marquesina, botones magnéticos, cursor propio…) y
-  **añade una pieza que solo existe en su concepto**. El README dice cuáles
-  quitó y cuál añadió.
-  - **Ya no hay mínimo del §2 que rellenar.** Lo que se quita no hace falta
-    reponerlo con otras piezas de la lista; las que quedan tienen que pasar el
-    §3 bis.
-  - **Por qué.** Un kit que se repite en ocho sitios deja de ser concepto y pasa
-    a ser plantilla de plantillas.
+- **Al menos una pieza propia.** Cada web **añade una pieza que solo existe en
+  su concepto** y que no está en ninguna web anterior. El README dice cuál es.
+  - **Por qué.** Sin esto, quitar la regla «no repetir» acaba en webs montadas
+    con piezas viejas. La pieza nueva es lo que hace que cada web empuje la
+    biblioteca hacia delante, y lo que se podrá reutilizar después.
   - **Cómo.** La pieza nueva sale del oficio, no de un catálogo: si podría
     colgar de otra plantilla sin cambiar nada, no es propia.
 - **Gesto táctil propio del hero.** En el móvil el instrumento se maneja con el
@@ -501,11 +470,8 @@ se dice claramente en el informe en vez de darlo por hecho.
    - **Foco:** recorrer la página entera con `Tab` y capturar la forma del foco
      en varios elementos (enlace, botón, mando, campo); medir su contraste.
    - **Presupuesto:** LCP, INP y DPR medidos en móvil de gama media (CPU
-     estrangulada) y **anotados en el README**, junto a lo que quitó, lo que
-     añadió y la opción del menú elegida.
-7 quinquies. **No repetir (§3 bis):** `node scripts/repeticion.mjs ../<web>`
-   sin aviso, o con la tercera pieza justificada en el README. El resultado se
-   copia al README.
+     estrangulada) y **anotados en el README**, junto a la opción del menú
+     elegida.
 8. Revisar que no queda ningún `[PENDIENTE]`, `TODO` ni texto de relleno tipo
    *lorem ipsum*.
 9. Repasar §1 entero: ningún dato puede parecer el de un negocio real.
