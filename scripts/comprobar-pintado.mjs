@@ -18,10 +18,19 @@
 // escala 1, movimiento reducido y SIN 3D (--disable-3d-apis: la página cae a su plan B).
 // El 3D lo sigue mirando Álvaro en su Chrome.
 //
+// Estados: una página puede pedir que se recorra también en otros estados con
+//   <meta name="comprobar-pintado" content="?cargando">   (varios, separados por espacios)
+// p. ej. el aviso de carga del 3D, que sin WebGL no saldría nunca (La Mazuga, 2026-12-11:
+// el aviso quedaba debajo del botón Reservar de la portada y nadie lo veía).
+//
 // Sale con código 1 si hay fallos, 2 si hay otra prueba de Playwright en marcha.
 //
 // Qué comprueba, en cada pantalla del recorrido de arriba abajo:
-//   tapado         un texto queda debajo de otro elemento que pinta (un botón fijo, un desplegable…)
+//   tapado         un texto queda debajo de otro elemento que pinta (un botón fijo, un desplegable, algo
+//                  que cuelga de la cabecera por debajo de su caja…).
+//                  También el texto aria-hidden de una capa fija (un aviso, la hora): no lo leen los
+//                  lectores de pantalla, pero se ve; el resto de comprobaciones lo siguen saltando.
+//                  Y lo que tapa cuenta aunque lleve aria-hidden (se ve igual).
 //   texto-encima   dos textos distintos se montan uno sobre otro
 //   foto-encima    un texto y una foto de secciones distintas se montan
 //   cortado        un texto queda cortado a medias por su caja o por el borde de la pantalla
@@ -108,14 +117,15 @@ function medirPantalla({ movil, ignorar }) {
   const texto = s => s.replace(/\s+/g, ' ').trim().slice(0, 50);
   const estilos = new Map();
   const cs = el => { let s = estilos.get(el); if (!s) { s = getComputedStyle(el); estilos.set(el, s); } return s; };
-  // visible a la vista: sin visibility hidden, sin aria-hidden y con opacidad acumulada suficiente
-  const visto = new Map();
-  const esVisible = el => {
+  // visible a la vista: sin visibility hidden, sin aria-hidden (salvo ariaOculta = false) y con opacidad acumulada suficiente
+  const vistos = [new Map(), new Map()];
+  const esVisible = (el, ariaOculta = true) => {
+    const visto = vistos[ariaOculta ? 0 : 1];
     if (visto.has(el)) return visto.get(el);
     let v = true, op = 1;
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
       const s = cs(e);
-      if (s.visibility === 'hidden' || s.display === 'none' || e.getAttribute('aria-hidden') === 'true' || e.hidden) { v = false; break; }
+      if (s.visibility === 'hidden' || s.display === 'none' || (ariaOculta && e.getAttribute('aria-hidden') === 'true') || e.hidden) { v = false; break; }
       // texto solo para lectores de pantalla (sr-only / visual-oculto): recortado a 1 px
       if ((s.clip && s.clip !== 'auto') || /inset\(50%/.test(s.clipPath)) { v = false; break; }
       if (s.overflow !== 'visible') { const r = e.getBoundingClientRect(); if (r.width <= 2 || r.height <= 2) { v = false; break; } }
@@ -153,12 +163,21 @@ function medirPantalla({ movil, ignorar }) {
     while (e.parentElement && e.parentElement !== document.body && e.parentElement.tagName !== 'MAIN') e = e.parentElement;
     return e;
   };
+  // la opacidad de un color calculado: rgb()/rgba() y también oklch(), lab(), color()… (antes solo se leía rgb: un botón
+  // con el fondo en oklch «no pintaba» y no tapaba nada; La Mazuga, 2026-12-11)
+  const alfa = c => {
+    if (!c || c === 'transparent') return 0;
+    let m = c.match(/\/\s*([\d.]+)(%?)\s*\)$/);
+    if (m) return parseFloat(m[1]) / (m[2] ? 100 : 1);
+    m = c.match(/^rgba\(([^)]+)\)$/);
+    if (m) { const p = m[1].split(/[\s,]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; }
+    return 1;
+  };
   const pinta = el => {
     if (/^(IMG|VIDEO|CANVAS|IFRAME|SVG|PICTURE|INPUT|SELECT|TEXTAREA|BUTTON)$/i.test(el.tagName)) return true;
     const s = cs(el);
     if (s.backgroundImage !== 'none') return true;
-    const m = s.backgroundColor.match(/rgba?\(([^)]+)\)/);
-    if (m) { const p = m[1].split(/[ ,/]+/).filter(Boolean); const a = p.length > 3 ? parseFloat(p[3]) : 1; if (a > .1) return true; }
+    if (alfa(s.backgroundColor) > .1) return true;
     if (s.backdropFilter && s.backdropFilter !== 'none') return true;
     return false;
   };
@@ -180,6 +199,15 @@ function medirPantalla({ movil, ignorar }) {
     barras.set(el, b);
     return b;
   };
+  // lo que va DENTRO de la caja de una barra no cuenta como tapar (el contenido pasa por debajo de la cabecera); lo que
+  // cuelga de ella por debajo sí (La Mazuga, 2026-12-11: un aviso colgado de la cabecera pisaba los títulos al bajar)
+  const enCajaDeBarra = e => {
+    const b = barra(e);
+    if (!b) return false;
+    const r = e.getBoundingClientRect(), k = b.getBoundingClientRect();
+    return r.top >= k.top - 1 && r.bottom <= k.bottom + 1;
+  };
+  const enFijo = el => { for (let e = el; e && e !== document.body; e = e.parentElement) if (cs(e).position === 'fixed') return true; return false; };
   const cubiertas = [];
   for (const e of document.querySelectorAll('body *')) {
     const s = cs(e);
@@ -194,7 +222,10 @@ function medirPantalla({ movil, ignorar }) {
   const rango = document.createRange();
   for (let n; (n = paseo.nextNode());) {
     const el = n.parentElement;
-    if (ign(el) || !esVisible(el)) continue;
+    if (ign(el)) continue;
+    // aria-hidden en una capa fija (un aviso, la hora): se ve, así que si algo lo tapa es un fallo; solo cuenta para «tapado»
+    let soloTapado = false;
+    if (!esVisible(el)) { if (!esVisible(el, false) || !enFijo(el)) continue; soloTapado = true; }
     rango.selectNodeContents(n);
     for (const rr of rango.getClientRects()) {
       if (rr.width < 3 || rr.height < 4 || rr.bottom < 0 || rr.top > H) continue;
@@ -203,12 +234,13 @@ function medirPantalla({ movil, ignorar }) {
       const vis = corta(r, c);
       const enBarra = barra(el);
       if (!enBarra && cubiertas.some(k => area(corta(vis, k)) > .5 * area(vis))) continue;   // debajo de la cabecera
-      lineas.push({ el, n, r, vis, c, enBarra });
+      lineas.push({ el, n, r, vis, c, enBarra, soloTapado });
     }
   }
 
   // 2. cortado: una línea que se ve a medias (ni entera ni nada) por su caja o por el borde de la pantalla
   for (const L of lineas) {
+    if (L.soloTapado) continue;
     if (L.c.scroll) continue;                                     // dentro de algo que se desplaza: se ve desplazándolo
     if (cs(L.el).textOverflow === 'ellipsis') continue;           // recorte buscado
     const total = area(L.r), seve = area(L.vis);
@@ -225,19 +257,28 @@ function medirPantalla({ movil, ignorar }) {
     if (y < 0 || y > H) continue;
     const xs = [L.vis.l + 3, (L.vis.l + L.vis.r) / 2, L.vis.r - 3];
     let tapa = null, veces = 0;
-    for (const x of xs) {
-      if (x < 0 || x > W) continue;
-      for (const e of document.elementsFromPoint(x, y)) {
-        if (e === L.el || L.el.contains(e) || e.contains(L.el)) break;   // llegamos al texto: lo de debajo no tapa
-        if (ign(e) || !esVisible(e) || !pinta(e) || barra(e)) continue;
-        tapa = e; veces++; break;
+    // un texto con pointer-events: none (la hora, un aviso) no sale en elementsFromPoint y lo de debajo parecería
+    // taparlo: mientras se mide, que se pueda «tocar»
+    const sinPuntero = cs(L.el).pointerEvents === 'none', antes = L.el.style.pointerEvents;
+    if (sinPuntero) L.el.style.pointerEvents = 'auto';
+    try {
+      for (const x of xs) {
+        if (x < 0 || x > W) continue;
+        for (const e of document.elementsFromPoint(x, y)) {
+          if (e === L.el || L.el.contains(e) || e.contains(L.el)) break;   // llegamos al texto: lo de debajo no tapa
+          // lo que tapa cuenta aunque lleve aria-hidden: los lectores no lo leen, pero se ve igual
+          if (ign(e) || !esVisible(e, false) || !pinta(e) || enCajaDeBarra(e)) continue;
+          tapa = e; veces++; break;
+        }
       }
+    } finally {
+      if (sinPuntero) L.el.style.pointerEvents = antes;
     }
     if (tapa && veces >= 2) fallos.push({ tipo: 'tapado', el: nombre(L.el), txt: texto(L.n.nodeValue), extra: `lo tapa ${nombre(tapa)}` });
   }
 
   // 4. texto encima de texto (de elementos que no se contienen)
-  const vistas = lineas.filter(L => area(L.vis) >= 30 && !L.enBarra);
+  const vistas = lineas.filter(L => area(L.vis) >= 30 && !L.enBarra && !L.soloTapado);
   const bloque = el => el.closest('h1, h2, h3, h4, h5, h6, p, a, button, label, li, dt, dd, figcaption, blockquote');
   for (let i = 0; i < vistas.length; i++) {
     for (let j = i + 1; j < vistas.length; j++) {
@@ -304,9 +345,12 @@ const navegador = await chromium.launch({ args: ['--disable-3d-apis'] });
 const todos = [];
 const visto = new Set();
 let pantallas = 0;
+// las páginas y, detrás, los estados que cada una pide con <meta name="comprobar-pintado">
+const cola = [...paginas];
 try {
   if (capturas) fs.mkdirSync(capturas, { recursive: true });
-  for (const pagina of paginas) {
+  for (let i = 0; i < cola.length; i++) {
+    const pagina = cola[i];
     for (const a of anchos) {
       const ctx = await navegador.newContext({
         viewport: { width: a.w, height: a.h }, deviceScaleFactor: 1, reducedMotion: 'reduce',
@@ -322,6 +366,11 @@ try {
         todos.push({ pagina, ancho: a.nombre, tipo, el, txt, extra, y });
       };
       await p.goto(BASE + pagina, { waitUntil: 'load' });
+      if (a === anchos[0] && !pagina.includes('?')) {
+        const estados = await p.evaluate(() => [...document.querySelectorAll('meta[name="comprobar-pintado"]')]
+          .flatMap(m => (m.content || '').split(/[\s,]+/)).filter(s => s.startsWith('?')));
+        for (const e of estados) if (!cola.includes(pagina + e)) cola.push(pagina + e);
+      }
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(300);
 
@@ -346,7 +395,8 @@ try {
         for (const f of await p.evaluate(medirPantalla, { movil: a.movil, ignorar })) anota(f.tipo, f.el, f.txt, f.extra, real);
         pantallas++;
         if (capturas && (a.w === 390 || a.w === 1440)) {
-          const nom = `${path.basename(pagina, '.html')}-${a.w}-${String(paso).padStart(2, '0')}.jpg`;
+          const [archivo, estado] = pagina.split('?');
+          const nom = `${path.basename(archivo, '.html')}${estado ? '-' + estado.replace(/[^\w-]+/g, '-') : ''}-${a.w}-${String(paso).padStart(2, '0')}.jpg`;
           await p.screenshot({ path: path.join(capturas, nom), type: 'jpeg', quality: 60 });
         }
         const alto = await p.evaluate(() => document.documentElement.scrollHeight);
@@ -363,7 +413,7 @@ try {
 
 // --- informe ---
 const NOMBRES = { tapado: 'Tapado', 'texto-encima': 'Texto encima de texto', 'foto-encima': 'Texto encima de una foto de otra sección', cortado: 'Texto cortado', partido: 'Botón o etiqueta partida', desborde: 'Desborde horizontal', tactil: 'Zona táctil pequeña (móvil)', 'sin-clip': 'html sin overflow-x: clip' };
-console.log(`Pintado de ${path.basename(RAIZ)}: ${paginas.join(', ')} en ${anchos.map(a => a.nombre).join(', ')} · ${pantallas} pantallas, sin 3D`);
+console.log(`Pintado de ${path.basename(RAIZ)}: ${cola.join(', ')} en ${anchos.map(a => a.nombre).join(', ')} · ${pantallas} pantallas, sin 3D`);
 if (!todos.length) {
   console.log('  ✓ nada pisado, tapado, cortado ni partido');
 } else {
@@ -371,7 +421,7 @@ if (!todos.length) {
     const de = todos.filter(f => f.tipo === tipo);
     if (!de.length) continue;
     console.log(`\n✗ ${NOMBRES[tipo]} (${de.length})`);
-    for (const f of (todo ? de : de.slice(0, 25))) console.log(`  ${f.ancho} · y=${f.y}${paginas.length > 1 ? ' · ' + f.pagina : ''} · ${f.el}${f.txt ? ' «' + f.txt + '»' : ''} — ${f.extra}`);
+    for (const f of (todo ? de : de.slice(0, 25))) console.log(`  ${f.ancho} · y=${f.y}${cola.length > 1 ? ' · ' + f.pagina : ''} · ${f.el}${f.txt ? ' «' + f.txt + '»' : ''} — ${f.extra}`);
     if (!todo && de.length > 25) console.log(`  … y ${de.length - 25} más`);
   }
 }
