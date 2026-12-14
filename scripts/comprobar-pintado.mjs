@@ -339,6 +339,22 @@ function medirPantalla({ movil, ignorar }) {
     const ys = [...tops].sort((a, b) => a - b);
     const alto = parseFloat(cs(el).lineHeight) || parseFloat(cs(el).fontSize) * 1.2;
     const lineasReales = ys.filter((y, i) => i === 0 || (y - ys[i - 1]) * 4 > alto * .6).length;
+    // apilado a propósito (pestaña con etiqueta, nombre y detalle): cada trozo de texto cabe en SU línea. Un texto que
+    // se parte dentro de su propia caja sí es un fallo (2026-12-14, Las Riberas: la pestaña «Deluxe» salía como falso positivo).
+    if (lineasReales > 1) {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n, trozos = 0, partidoDentro = false;
+      while ((n = tw.nextNode())) {
+        if (!n.nodeValue.trim()) continue;
+        trozos++;
+        rango.selectNodeContents(n);
+        const tt = new Set();
+        for (const rr of rango.getClientRects()) if (rr.width > 2 && rr.height > 4) tt.add(Math.round(rr.top / 4));
+        const yy = [...tt].sort((p, q) => p - q);
+        if (yy.filter((y, i) => i === 0 || (y - yy[i - 1]) * 4 > alto * .6).length > 1) partidoDentro = true;
+      }
+      if (trozos >= 2 && !partidoDentro) continue;
+    }
     if (lineasReales > 1) fallos.push({ tipo: 'partido', el: nombre(el), txt: t, extra: `en ${lineasReales} líneas` });
   }
 
